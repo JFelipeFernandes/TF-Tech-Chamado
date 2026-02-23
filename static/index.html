@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HelpDesk TI — TF TECH</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--sur:#111827;--sur2:#1a2235;--bdr:#1e2d45;
+  --acc:#00d4ff;--acc2:#ff6b35;--ok:#00e676;--warn:#ffd54f;--err:#ff4444;
+  --txt:#e8edf5;--muted:#5a6a80;--card:#141d2e;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--txt);}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(rgba(0,212,255,.025)1px,transparent 1px),
+             linear-gradient(90deg,rgba(0,212,255,.025)1px,transparent 1px);
+  background-size:40px 40px;}
+
+/* ── SCREEN ── */
+.screen{display:none;min-height:100vh;position:relative;z-index:1;}
+.screen.on{display:flex;}
+
+/* ── LOGIN ── */
+#s-login{align-items:center;justify-content:center;flex-direction:column;gap:18px;}
+.lbox{background:var(--sur);border:1px solid var(--bdr);border-radius:16px;
+  padding:40px 36px;width:420px;max-width:95vw;box-shadow:0 24px 48px rgba(0,0,0,.5);}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;}
+.brand .ico{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;background:linear-gradient(135deg,var(--acc),#0066ff);}
+.brand .nm{font-size:22px;font-weight:800;}.brand .nm b{color:var(--acc);}
+.hint{background:var(--sur2);border:1px solid var(--bdr);border-radius:10px;
+  padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:var(--muted);line-height:2;width:420px;max-width:95vw;}
+.hint b{color:var(--acc);}
+
+/* ── INPUTS ── */
+.fg{margin-bottom:16px;}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+input,select,textarea{
+  width:100%;background:var(--bg);border:1px solid var(--bdr);border-radius:8px;
+  padding:11px 14px;color:var(--txt);font-size:14px;
+  font-family:'JetBrains Mono',monospace;outline:none;appearance:none;
+  transition:border-color .2s,box-shadow .2s;}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,212,255,.1);}
+select option{background:var(--sur);}
+textarea{resize:vertical;min-height:88px;}
+
+/* ── BOTÕES ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:8px;
+  border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  transition:all .2s;white-space:nowrap;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.primary{background:linear-gradient(135deg,var(--acc),#0066ff);color:#000;justify-content:center;}
+.primary:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,212,255,.3);}
+.ghost{background:transparent;color:var(--acc);border:1px solid var(--bdr);}
+.ghost:not(:disabled):hover{border-color:var(--acc);background:rgba(0,212,255,.07);}
+.ok-btn{background:var(--ok);color:#000;}
+.warn-btn{background:var(--warn);color:#000;}
+.err-btn{background:var(--err);color:#fff;}
+.sm{padding:7px 14px;font-size:12px;}
+
+/* ── LAYOUT ── */
+#s-client,#s-tech{flex-direction:row;}
+.sidebar{
+  width:255px;min-height:100vh;background:var(--sur);border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;padding:20px 14px;flex-shrink:0;
+  position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:12px;}
+.sb-logo .ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;background:linear-gradient(135deg,var(--acc),#0066ff);}
+.sb-logo .nm{font-size:17px;font-weight:800;}.sb-logo .nm b{color:var(--acc);}
+.navsec{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:1.5px;padding:0 10px;margin:14px 0 6px;}
+.navitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;
+  font-size:14px;font-weight:600;color:var(--muted);transition:all .15s;margin-bottom:2px;
+  user-select:none;}
+.navitem:hover{background:var(--sur2);color:var(--txt);}
+.navitem.on{background:rgba(0,212,255,.1);color:var(--acc);}
+.navitem .ic{font-size:15px;width:20px;text-align:center;}
+.sbfoot{margin-top:auto;padding:14px 10px;border-top:1px solid var(--bdr);}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.avc{background:linear-gradient(135deg,#00d4ff,#0066ff);color:#000;}
+.avt{background:linear-gradient(135deg,#ff6b35,#ff0066);color:#fff;}
+.ava{background:linear-gradient(135deg,#ffd54f,#ff6b35);color:#000;}
+.main{flex:1;padding:28px;overflow-y:auto;max-height:100vh;}
+.ph{margin-bottom:22px;}
+.pt{font-size:24px;font-weight:800;}
+.ps{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:3px;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+  padding:22px;margin-bottom:18px;}
+.ct{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.gf{grid-column:1/-1;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--sur);border:1px solid var(--bdr);
+  border-radius:10px;padding:4px;margin-bottom:18px;width:fit-content;flex-wrap:wrap;}
+.tab{padding:7px 16px;border-radius:7px;cursor:pointer;font-size:13px;
+  font-weight:600;color:var(--muted);transition:all .15s;}
+.tab.on{background:var(--acc);color:#000;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;
+  font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase;letter-spacing:.4px;}
+.b-inc{background:rgba(255,68,68,.15);color:var(--err);border:1px solid rgba(255,68,68,.3);}
+.b-req{background:rgba(0,230,118,.15);color:var(--ok);border:1px solid rgba(0,230,118,.3);}
+.b-ope{background:rgba(0,212,255,.15);color:var(--acc);border:1px solid rgba(0,212,255,.3);}
+.b-pro{background:rgba(255,213,79,.15);color:var(--warn);border:1px solid rgba(255,213,79,.3);}
+.b-pen{background:rgba(255,107,53,.15);color:var(--acc2);border:1px solid rgba(255,107,53,.3);}
+.b-don{background:rgba(0,230,118,.15);color:var(--ok);border:1px solid rgba(0,230,118,.3);}
+
+/* ── SLA ── */
+.sla-ok  {color:var(--ok);  font-family:monospace;font-size:12px;font-weight:700;}
+.sla-warn{color:var(--warn);font-family:monospace;font-size:12px;font-weight:700;}
+.sla-over{color:var(--err); font-family:monospace;font-size:12px;font-weight:700;}
+.sla-bar{height:5px;background:var(--bdr);border-radius:3px;margin-top:3px;overflow:hidden;}
+.sla-fill{height:100%;border-radius:3px;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;padding:10px 12px;font-size:10px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--bdr);}
+.tbl td{padding:10px 12px;font-size:13px;
+  border-bottom:1px solid rgba(255,255,255,.025);vertical-align:middle;}
+.tbl tr:hover td{background:rgba(255,255,255,.015);}
+.tid{font-family:'JetBrains Mono',monospace;color:var(--acc);font-weight:700;font-size:12px;}
+
+/* ── STATS ── */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.scard{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:18px;}
+.sv{font-size:28px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:4px;}
+.sl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+
+/* ── MODAL ── */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);
+  z-index:1000;display:none;align-items:center;justify-content:center;padding:14px;}
+.mover.on{display:flex;}
+.modal{background:var(--sur);border:1px solid var(--bdr);border-radius:16px;
+  padding:28px;width:820px;max-width:100%;max-height:93vh;overflow-y:auto;}
+.mhdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;}
+.mcls{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.df{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;}
+.dl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.dv{font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace;word-break:break-word;}
+.divl{border:none;border-top:1px solid var(--bdr);margin:18px 0;}
+.anote{background:rgba(255,107,53,.07);border:1px solid rgba(255,107,53,.25);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--acc2);margin-bottom:12px;}
+.plist{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.pitem{background:var(--bg);border:1px solid var(--bdr);
+  border-left:3px solid var(--acc);border-radius:8px;padding:12px 14px;}
+.pmeta{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:5px;}
+.ptxt{font-size:13px;line-height:1.6;white-space:pre-line;}
+
+/* ── FILE DROP ── */
+.ffile{border:2px dashed var(--bdr);border-radius:8px;padding:18px;
+  text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.ffile:hover{border-color:var(--acc);background:rgba(0,212,255,.04);}
+.ffile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--sur);border:1px solid var(--bdr);
+  border-radius:10px;padding:14px 18px;font-size:14px;font-weight:600;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);z-index:9999;
+  transform:translateY(120px);opacity:0;transition:all .35s;
+  max-width:400px;display:flex;align-items:center;gap:10px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.tok{border-color:var(--ok);}.terr{border-color:var(--err);}
+
+/* ── SPINNER ── */
+.spin{display:inline-block;width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(0,0,0,.2);border-top-color:currentColor;
+  animation:sp .6s linear infinite;flex-shrink:0;}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{width:54px;padding:12px 8px;}
+  .sidebar .nm,.navitem span:not(.ic),.sbfoot .uname,.sbfoot .urole{display:none;}
+  .sgrid{grid-template-columns:1fr 1fr;}
+  .main{padding:16px;}
+}
+@media(max-width:640px){
+  .g2,.g3{grid-template-columns:1fr;}
+  .dgrid{grid-template-columns:1fr 1fr;}
+  .tbl th:nth-child(n+5),.tbl td:nth-child(n+5){display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><span id="ti"></span><span id="tm"></span></div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="s-login" class="screen on">
+  <div>
+    <div class="lbox">
+      <div class="brand">
+        <div class="ico">🖥️</div>
+        <div class="nm">TF<b>TECH</b> HelpDesk</div>
+      </div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:5px">Acessar Sistema</div>
+      <div style="color:var(--muted);font-size:13px;margin-bottom:22px;font-family:monospace">
+        // chamados online com notificação por e-mail
+      </div>
+      <div class="fg">
+        <label>Usuário</label>
+        <input id="lu" placeholder="nome.usuario" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="fg">
+        <label>Senha</label>
+        <input id="lp" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="lerr" style="color:var(--err);font-size:13px;margin-bottom:12px;display:none">
+        Usuário ou senha inválidos.
+      </div>
+      <button class="btn primary" style="width:100%" id="btnLogin" onclick="doLogin()">Entrar →</button>
+    </div>
+    <div class="hint">
+      <b>// Contas de demonstração:</b><br>
+      cliente / <b>123</b> — Usuário cliente<br>
+      tecnico / <b>123</b> — Técnico TI<br>
+      admin &nbsp;/ <b>123</b> — Administrador
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CLIENTE ══════════ -->
+<div id="s-client" class="screen">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="ico">🖥️</div>
+      <div class="nm">TF<b>TECH</b></div>
+    </div>
+    <div class="navsec">Menu</div>
+    <div class="navitem on" id="cn-new"  onclick="cTab('new',this)"><span class="ic">➕</span><span>Abrir Chamado</span></div>
+    <div class="navitem"    id="cn-list" onclick="cTab('list',this)"><span class="ic">📋</span><span>Meus Chamados</span></div>
+    <div class="sbfoot">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="av avc" id="cav">CL</div>
+        <div><div class="uname" style="font-size:13px;font-weight:700" id="cnm"></div>
+             <div class="urole" style="font-size:11px;color:var(--muted);font-family:monospace">Cliente</div></div>
+      </div>
+      <button class="btn ghost sm" style="width:100%" onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="main">
+
+    <!-- ABRIR CHAMADO -->
+    <div id="c-new">
+      <div class="ph">
+        <div class="pt">Abrir Chamado</div>
+        <div class="ps">// preencha as informações — e-mail enviado automaticamente ao TI</div>
+      </div>
+
+      <div class="card">
+        <div class="ct">👤 Dados do Solicitante / Cliente</div>
+        <div class="g2">
+          <div class="fg"><label>Nome / Empresa *</label>
+            <input id="cr" placeholder="Ex.: EMPREENDIMENTOS PAGUE MENOS S/A"></div>
+          <div class="fg"><label>Telefone</label>
+            <input id="cfone" placeholder="(79) 99999-9999"></div>
+          <div class="fg gf"><label>Endereço Completo *</label>
+            <input id="caddr" placeholder="AVENIDA EMPRESARIO JOSE CARLOS SILVA 4977 LOTE 1-A"></div>
+          <div class="fg"><label>Cidade *</label>
+            <input id="ccity" placeholder="Aracaju"></div>
+          <div class="fg"><label>Estado</label>
+            <input id="cstate" placeholder="Sergipe"></div>
+          <div class="fg"><label>CEP</label>
+            <input id="ccep" placeholder="49000-000"></div>
+          <div class="fg"><label>Usuário / Loja local</label>
+            <input id="clou" placeholder="Ex.: Loja 245"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">📦 Equipamento com Defeito</div>
+        <div class="g2">
+          <div class="fg"><label>Tipo de Equipamento *</label>
+            <select id="ce">
+              <option value="">Selecione...</option>
+              <option>Desktop</option><option>Notebook</option><option>Monitor</option>
+              <option>Impressora</option><option>Impressora Térmica</option>
+              <option>Nobreak</option><option>Leitor (Código de Barras/QR)</option>
+              <option>Switch / Rede</option><option>Servidor</option><option>Tablet</option>
+            </select>
+          </div>
+          <div class="fg"><label>Modelo</label>
+            <input id="cmd" placeholder="Ex.: SI300S USB/SERIAL"></div>
+          <div class="fg"><label>Fabricante</label>
+            <input id="cmk" placeholder="Ex.: Bematech, Dell, HP..."></div>
+          <div class="fg"><label>Número de Série</label>
+            <input id="cs" placeholder="Ex.: 17858369"></div>
+          <div class="fg"><label>Etiqueta / Patrimônio</label>
+            <input id="cpat" placeholder="Ex.: AA180357"></div>
+          <div class="fg"><label>Tipo de Chamado *</label>
+            <select id="ctp">
+              <option value="">Selecione...</option>
+              <option value="incident">🔴 Incidente — Urgência (SLA 8h)</option>
+              <option value="request">🟢 Solicitação — Sem Urgência (SLA 24h)</option>
+            </select>
+          </div>
+          <div class="fg"><label>Temos acesso remoto?</label>
+            <select id="car">
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="Não informado">Não informado</option>
+            </select>
+          </div>
+          <div class="fg"><label>Troubleshooting elegível?</label>
+            <select id="ctr">
+              <option value="SIM">SIM</option>
+              <option value="NÃO">NÃO</option>
+              <option value="Não informado">Não informado</option>
+            </select>
+          </div>
+          <div class="fg gf"><label>O que está ocorrendo / Descrição do Defeito *</label>
+            <textarea id="cdc" placeholder="Descreva quando e como ocorre o problema, histórico de tentativas de resolução, sintomas..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">🔩 Peças Necessárias e Backup</div>
+        <div class="g2">
+          <div class="fg"><label>1ª Opção — Peça / Equipamento</label>
+            <input id="cp1" placeholder="Ex.: PLACA DE IMPRESSÃO SI300S USB/SERIAL"></div>
+          <div class="fg"><label>2ª Opção — Peça / Equipamento</label>
+            <input id="cp2" placeholder="Deixe em branco se não houver"></div>
+          <div class="fg"><label>3ª Opção — Peça / Equipamento</label>
+            <input id="cp3" placeholder="Ou possibilidade sem peça..."></div>
+          <div class="fg"><label>Backup — Opção 1</label>
+            <input id="cb1" placeholder="(preenche igual 1ª opção se não souber)"></div>
+          <div class="fg"><label>Backup — Opção 2</label>
+            <input id="cb2" placeholder="Deixe em branco se não houver"></div>
+          <div class="fg gf"><label>Anexo (foto, diagnóstico, print)</label>
+            <div class="ffile">
+              <input type="file" id="cfl" accept="image/*,.pdf,.doc,.docx"
+                onchange="document.getElementById('fnlbl').textContent=this.files[0]?'📎 '+this.files[0].name:''">
+              <div style="font-size:24px;margin-bottom:6px">📎</div>
+              <p style="font-size:13px;color:var(--muted)">Clique ou arraste um arquivo aqui</p>
+              <div id="fnlbl" style="color:var(--acc);font-size:12px;margin-top:5px"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+          <button class="btn ghost" onclick="clearForm()">Limpar</button>
+          <button class="btn primary" style="width:auto" id="btnSub" onclick="submitTicket()">
+            📨 Enviar Chamado
+          </button>
+        </div>
+      </div>
+    </div><!-- /c-new -->
+
+    <!-- MEUS CHAMADOS -->
+    <div id="c-list" style="display:none">
+      <div class="ph"><div class="pt">Meus Chamados</div></div>
+      <div class="card" style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Equipamento</th><th>Tipo</th><th>Abertura</th><th>Status</th></tr></thead>
+          <tbody id="ctbl">
+            <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /s-client -->
+
+<!-- ══════════ TÉCNICO / ADMIN ══════════ -->
+<div id="s-tech" class="screen">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="ico">🖥️</div>
+      <div class="nm">TF<b>TECH</b></div>
+    </div>
+    <div class="navsec">Painel</div>
+    <div class="navitem on" id="tn-d" onclick="tTab('d',this)"><span class="ic">📊</span><span>Dashboard</span></div>
+    <div class="navitem"    id="tn-t" onclick="tTab('t',this)"><span class="ic">🎫</span><span>Chamados</span></div>
+    <div class="navitem"    id="tn-u" onclick="tTab('u',this)" style="display:none"><span class="ic">👥</span><span>Usuários</span></div>
+    <div class="sbfoot">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="av" id="tav">TK</div>
+        <div><div class="uname" style="font-size:13px;font-weight:700" id="tnm"></div>
+             <div class="urole" style="font-size:11px;color:var(--muted);font-family:monospace" id="trl"></div></div>
+      </div>
+      <button class="btn ghost sm" style="width:100%" onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="t-d">
+      <div class="ph">
+        <div class="pt">Dashboard</div>
+        <div class="ps">// incidente SLA 8h | solicitação SLA 24h | horário comercial 08h–18h</div>
+      </div>
+      <div class="sgrid">
+        <div class="scard"><div class="sv" id="st-tot" style="color:var(--acc)">—</div><div class="sl">Total</div></div>
+        <div class="scard"><div class="sv" id="st-opn" style="color:var(--err)">—</div><div class="sl">Em Aberto</div></div>
+        <div class="scard"><div class="sv" id="st-prg" style="color:var(--warn)">—</div><div class="sl">Em Atendimento</div></div>
+        <div class="scard"><div class="sv" id="st-don" style="color:var(--ok)">—</div><div class="sl">Finalizados</div></div>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="ct">🔴 Incidentes Urgentes (SLA 8h)</div>
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Equipamento</th><th>Solicitante</th><th>Abertura</th><th>SLA Restante</th><th>Status</th><th>Ação</th></tr></thead>
+          <tbody id="dinc"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CHAMADOS -->
+    <div id="t-t" style="display:none">
+      <div class="ph"><div class="pt">Gerenciar Chamados</div></div>
+      <div class="tabs" id="stabs">
+        <div class="tab on" onclick="fSt('todos',this)">Todos</div>
+        <div class="tab" onclick="fSt('aberto',this)">Aberto</div>
+        <div class="tab" onclick="fSt('atendimento',this)">Em Atendimento</div>
+        <div class="tab" onclick="fSt('pendente',this)">Pendente</div>
+        <div class="tab" onclick="fSt('finalizado',this)">Finalizados</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+        <input id="srch" style="width:230px;padding:8px 12px;font-size:13px"
+          placeholder="🔍 Buscar ID, equipamento, cliente..." oninput="renderTech()">
+        <select id="ftp" style="width:auto;padding:8px 12px;font-size:13px" onchange="renderTech()">
+          <option value="">Todos os tipos</option>
+          <option value="incident">Incidente</option>
+          <option value="request">Solicitação</option>
+        </select>
+        <button class="btn ghost sm" onclick="loadAll()">🔄 Atualizar</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Equipamento</th><th>Tipo</th><th>Solicitante</th><th>Abertura</th><th>SLA</th><th>Status</th><th>Ação</th></tr></thead>
+          <tbody id="ttbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USUÁRIOS -->
+    <div id="t-u" style="display:none">
+      <div class="ph"><div class="pt">Usuários</div></div>
+      <div class="card">
+        <table class="tbl">
+          <thead><tr><th>Login</th><th>Nome</th><th>Perfil</th></tr></thead>
+          <tbody>
+            <tr><td>cliente</td><td>João Silva</td><td><span class="badge b-req">Cliente</span></td></tr>
+            <tr><td>tecnico</td><td>Francisco Mayck</td><td><span class="badge b-pro">Técnico</span></td></tr>
+            <tr><td>admin</td><td>Carlos Admin</td><td><span class="badge b-inc">Admin</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /s-tech -->
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="mover" id="mover">
+  <div class="modal">
+    <div class="mhdr">
+      <div>
+        <div style="font-size:19px;font-weight:700" id="mtit">Chamado</div>
+        <div id="msla" style="margin-top:8px"></div>
+      </div>
+      <button class="mcls" onclick="closeModal()">✕</button>
+    </div>
+    <div id="mbody"></div>
+
+    <!-- seção técnico -->
+    <div id="ms-tech" style="display:none">
+      <hr class="divl">
+      <div class="ct">🔧 Edição dos Dados</div>
+      <div class="anote">⚠️ Corrija aqui informações preenchidas incorretamente pelo cliente.</div>
+      <div class="g2" style="margin-bottom:8px">
+        <div class="fg"><label>Equipamento</label>
+          <select id="ee">
+            <option>Desktop</option><option>Notebook</option><option>Monitor</option>
+            <option>Impressora</option><option>Impressora Térmica</option>
+            <option>Nobreak</option><option>Leitor (Código de Barras/QR)</option>
+            <option>Switch / Rede</option><option>Servidor</option>
+          </select>
+        </div>
+        <div class="fg"><label>Modelo</label><input id="emd"></div>
+        <div class="fg"><label>Fabricante</label><input id="emk"></div>
+        <div class="fg"><label>N° Série</label><input id="eser"></div>
+        <div class="fg"><label>Etiqueta / Patrimônio</label><input id="epat"></div>
+        <div class="fg"><label>Tipo</label>
+          <select id="etp">
+            <option value="incident">🔴 Incidente</option>
+            <option value="request">🟢 Solicitação</option>
+          </select>
+        </div>
+        <div class="fg gf"><label>Endereço</label><input id="eadr"></div>
+        <div class="fg"><label>Cidade / Estado</label><input id="ecit"></div>
+        <div class="fg"><label>CEP</label><input id="ecep"></div>
+        <div class="fg"><label>Usuário local</label><input id="elou"></div>
+        <div class="fg"><label>Acesso Remoto</label>
+          <select id="ear">
+            <option value="Sim">Sim</option>
+            <option value="Não">Não</option>
+          </select>
+        </div>
+        <div class="fg gf"><label>Descrição do Defeito</label>
+          <textarea id="edc"></textarea>
+        </div>
+        <div class="fg"><label>1ª Peça Solicitada</label><input id="ep1"></div>
+        <div class="fg"><label>2ª Peça Solicitada</label><input id="ep2"></div>
+        <div class="fg"><label>F-N (V)</label><input id="efn" placeholder="220"></div>
+        <div class="fg"><label>F-T (V)</label><input id="eft" placeholder="220"></div>
+        <div class="fg"><label>N-T (V)</label><input id="ent" placeholder="0"></div>
+        <div class="fg gf"><label>Avarias Observadas</label>
+          <textarea id="eav" style="min-height:60px"></textarea>
+        </div>
+        <div class="fg gf"><label>Peças Utilizadas no Atendimento</label>
+          <input id="epc">
+        </div>
+        <div class="fg gf"><label>Equipamentos / Ferramentas Utilizados</label>
+          <input id="eeu">
+        </div>
+        <div class="fg gf"><label>Observações Gerais</label>
+          <textarea id="eob" style="min-height:60px"></textarea>
+        </div>
+      </div>
+      <div style="text-align:right;margin-bottom:4px">
+        <button class="btn ghost sm" id="btnSave" onclick="saveEdits()">💾 Salvar Edições</button>
+      </div>
+
+      <hr class="divl">
+      <div class="ct">📝 Histórico de Pareceres Técnicos</div>
+      <div class="plist" id="plist"></div>
+      <div class="fg">
+        <label>Novo Parecer Técnico</label>
+        <textarea id="npar" placeholder="Descreva o que foi verificado, executado, pendências..."></textarea>
+      </div>
+
+      <hr class="divl">
+      <div class="ct">⚙️ Ações do Chamado</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn warn-btn sm" id="btnPar" onclick="addParecer()">📝 Registrar Parecer</button>
+        <button class="btn ghost sm" onclick="setStatus('atendimento')">▶ Em Atendimento</button>
+        <button class="btn ghost sm" onclick="setStatus('pendente')">⏸ Pendente</button>
+        <button class="btn ok-btn sm" id="btnCon" onclick="concludeTicket()">✔ Concluir Chamado</button>
+      </div>
+    </div>
+
+    <!-- seção PDF -->
+    <div id="ms-pdf" style="display:none;margin-top:18px">
+      <hr class="divl">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <span style="font-size:14px;color:var(--ok);font-weight:700">✅ Chamado Concluído</span>
+        <button class="btn err-btn" onclick="generatePDF()">📄 Gerar RAT em PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ JS ══════════ -->
+<script>
+/* ── CONFIG ── */
+var API="",me=null,allT=[],editId=null,sfilt="todos";
+var H0=8,H1=18,SLA={incident:480,request:1440};
+
+/* ── SLA ── */
+function cMins(ds){
+  var d;
+  if(typeof ds==="string"&&ds.includes("/")){
+    var p=ds.split(" "),dp=p[0].split("/");
+    d=new Date(dp[2]+"-"+dp[1]+"-"+dp[0]+"T"+(p[1]||"00:00:00"));
+  }else d=new Date(ds);
+  var fin=new Date(),tot=0,g=0;
+  if(isNaN(d)||d>=fin)return 0;
+  while(d<fin&&g<6000){g++;
+    var dw=d.getDay(),h=d.getHours();
+    if(dw===0){d.setDate(d.getDate()+1);d.setHours(H0,0,0,0);continue;}
+    if(dw===6){d.setDate(d.getDate()+2);d.setHours(H0,0,0,0);continue;}
+    if(h<H0){d.setHours(H0,0,0,0);continue;}
+    if(h>=H1){d.setDate(d.getDate()+1);d.setHours(H0,0,0,0);continue;}
+    var eod=new Date(d);eod.setHours(H1,0,0,0);
+    var eb=fin<eod?fin:eod;
+    tot+=Math.round((eb-d)/60000);d=eod;
+  }
+  return tot;
+}
+function slaI(t){
+  if(!t||t.status==="finalizado")return null;
+  var lim=SLA[t.type]||SLA.request;
+  var used=cMins(t.createdAt);
+  var pct=Math.min(used/lim*100,100);
+  var rem=Math.max(lim-used,0);
+  var cls=pct>=100?"over":pct>=70?"warn":"ok";
+  return{pct:pct,rem:rem,rh:Math.floor(rem/60),rm:rem%60,cls:cls};
+}
+function slaH(t){
+  if(t.status==="finalizado")return'<span class="badge b-don">Finalizado</span>';
+  var s=slaI(t);if(!s)return"";
+  var col=s.cls==="over"?"var(--err)":s.cls==="warn"?"var(--warn)":"var(--ok)";
+  if(s.pct>=100)return'<span class="sla-over">⚠ SLA EXPIRADO</span>';
+  return'<span class="sla-'+s.cls+'">'+p2(s.rh)+"h"+p2(s.rm)+"m rest.</span>"
+    +'<div style="display:flex;justify-content:space-between;font-size:10px;'
+    +'color:var(--muted);font-family:monospace;margin-top:2px"><span>SLA '
+    +(t.type==="incident"?"8h":"24h")+"</span><span>"+Math.round(s.pct)+"%</span></div>"
+    +'<div class="sla-bar"><div class="sla-fill" style="width:'+s.pct+'%;background:'+col+'"></div></div>';
+}
+function p2(n){return String(n).padStart(2,"0");}
+
+/* ── HTTP ── */
+function api(url,method,body){
+  return fetch(API+"/api"+url,{
+    method:method||"GET",
+    headers:{"Content-Type":"application/json"},
+    body:body?JSON.stringify(body):undefined
+  }).then(function(r){return r.json();});
+}
+
+/* ── UTILS ── */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on");});
+  document.getElementById(id).classList.add("on");
+}
+function g(id){return(document.getElementById(id)||{}).value||"";}
+function sv(id,v){var e=document.getElementById(id);if(e)e.value=v||"";}
+function ini(n){return(n||"").split(" ").slice(0,2).map(function(w){return w[0]||"";}).join("").toUpperCase();}
+
+function toast(msg,type){
+  type=type||"ok";
+  var t=document.getElementById("toast");
+  document.getElementById("ti").textContent=type==="ok"?"✅":"❌";
+  document.getElementById("tm").textContent=msg;
+  t.className="toast show t"+type;
+  setTimeout(function(){t.className="toast";},5000);
+}
+
+function sbadge(s){
+  var m={aberto:'<span class="badge b-ope">Em Aberto</span>',
+         atendimento:'<span class="badge b-pro">Em Atendimento</span>',
+         pendente:'<span class="badge b-pen">Pendente</span>',
+         finalizado:'<span class="badge b-don">Finalizado</span>'};
+  return m[s]||s;
+}
+function tbadge(tp){
+  return tp==="incident"?'<span class="badge b-inc">Incidente</span>':'<span class="badge b-req">Solicitação</span>';
+}
+
+/* ── AUTH ── */
+function doLogin(){
+  var u=g("lu").trim(),p=g("lp");
+  if(!u||!p){toast("Preencha usuário e senha.","err");return;}
+  var btn=document.getElementById("btnLogin");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Entrando...';
+  api("/login","POST",{username:u,password:p})
+    .then(function(r){
+      btn.disabled=false;btn.innerHTML="Entrar →";
+      if(!r.ok){document.getElementById("lerr").style.display="block";return;}
+      document.getElementById("lerr").style.display="none";
+      me={username:u,role:r.role,name:r.name};
+      if(r.role==="client")goClient();else goTech();
+    })
+    .catch(function(){
+      btn.disabled=false;btn.innerHTML="Entrar →";
+      toast("Erro de conexão com o servidor.","err");
+    });
+}
+function goClient(){
+  showScreen("s-client");
+  document.getElementById("cav").textContent=ini(me.name);
+  document.getElementById("cnm").textContent=me.name;
+  cTab("new",document.getElementById("cn-new"));
+}
+function goTech(){
+  showScreen("s-tech");
+  var av=document.getElementById("tav");
+  av.textContent=ini(me.name);
+  av.className="av "+(me.role==="admin"?"ava":"avt");
+  document.getElementById("tnm").textContent=me.name;
+  document.getElementById("trl").textContent=me.role==="admin"?"Administrador":"Técnico TI";
+  document.getElementById("tn-u").style.display=me.role==="admin"?"flex":"none";
+  loadAll();tTab("d",document.getElementById("tn-d"));
+}
+function logout(){me=null;showScreen("s-login");sv("lu","");sv("lp","");}
+
+/* ── TABS ── */
+function cTab(tab,el){
+  document.getElementById("c-new").style.display="none";
+  document.getElementById("c-list").style.display="none";
+  document.getElementById("c-"+tab).style.display="block";
+  document.querySelectorAll("#s-client .navitem").forEach(function(e){e.classList.remove("on");});
+  if(el)el.classList.add("on");
+  if(tab==="list")loadMy();
+}
+function tTab(tab,el){
+  ["d","t","u"].forEach(function(x){var d=document.getElementById("t-"+x);if(d)d.style.display="none";});
+  document.getElementById("t-"+tab).style.display="block";
+  document.querySelectorAll("#s-tech .navitem").forEach(function(e){e.classList.remove("on");});
+  if(el)el.classList.add("on");
+  if(tab==="t")renderTech();if(tab==="d")renderDash();
+}
+function fSt(s,el){
+  sfilt=s;
+  document.querySelectorAll("#stabs .tab").forEach(function(t){t.classList.remove("on");});
+  el.classList.add("on");renderTech();
+}
+
+/* ── TICKETS ── */
+function loadAll(){
+  api("/tickets").then(function(r){allT=r||[];renderDash();renderTech();});
+}
+function loadMy(){
+  api("/tickets?user="+me.username).then(function(r){
+    var b=document.getElementById("ctbl");b.innerHTML="";
+    if(!r||!r.length){
+      b.innerHTML='<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">Nenhum chamado aberto ainda.</td></tr>';
+      return;
+    }
+    r.forEach(function(t){
+      b.innerHTML+='<tr>'
+        +'<td class="tid">'+t.id+'</td>'
+        +'<td>'+t.equip+(t.model?" "+t.model:"")+'</td>'
+        +'<td>'+tbadge(t.type)+'</td>'
+        +'<td style="font-family:monospace;font-size:11px">'+t.createdAt+'</td>'
+        +'<td>'+sbadge(t.status)+'</td>'
+        +'</tr>';
+    });
+  });
+}
+
+/* ── SUBMIT ── */
+function submitTicket(){
+  var equip=g("ce"),type=g("ctp"),req=g("cr").trim(),desc=g("cdc").trim(),
+      addr=g("caddr").trim(),city=g("ccity").trim();
+  if(!equip||!type||!req||!desc||!addr||!city){
+    toast("Preencha todos os campos obrigatórios (*).","err");return;
+  }
+  var btn=document.getElementById("btnSub");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Enviando...';
+  var fl=document.getElementById("cfl");
+  api("/tickets","POST",{
+    equip:equip,model:g("cmd"),maker:g("cmk"),serial:g("cs"),patrimony:g("cpat"),
+    type:type,requester:req,requesterUser:me.username,phone:g("cfone"),
+    address:addr,city:city,state:g("cstate"),cep:g("ccep"),localUser:g("clou"),
+    desc:desc,acessoRemoto:g("car"),troubleshooting:g("ctr"),
+    troubleshootingVoke:"Sim",
+    pecaOp1:g("cp1"),pecaOp2:g("cp2"),pecaOp3:g("cp3"),
+    backupOp1:g("cb1")||g("cp1"),backupOp2:g("cb2"),
+    fileName:fl.files[0]?fl.files[0].name:"",
+  }).then(function(r){
+    btn.disabled=false;btn.innerHTML="📨 Enviar Chamado";
+    if(!r.ok){toast("Erro ao criar chamado.","err");return;}
+    var em=r.emailStatus==="enviado"?" ✉️ E-mail enviado ao TI!":"";
+    toast("Chamado "+r.id+" criado com sucesso!"+em);
+    clearForm();cTab("list",document.getElementById("cn-list"));
+  }).catch(function(){
+    btn.disabled=false;btn.innerHTML="📨 Enviar Chamado";
+    toast("Erro de conexão.","err");
+  });
+}
+function clearForm(){
+  ["ce","ctp","cmd","cmk","cs","cpat","cdc","car","ctr",
+   "cr","cfone","caddr","ccity","cstate","ccep","clou",
+   "cp1","cp2","cp3","cb1","cb2"].forEach(function(id){sv(id,"");});
+  document.getElementById("cfl").value="";
+  document.getElementById("fnlbl").textContent="";
+}
+
+/* ── DASHBOARD ── */
+function renderDash(){
+  var tot=allT.length,opn=0,prg=0,don=0;
+  allT.forEach(function(t){
+    if(t.status==="aberto")opn++;
+    else if(t.status==="atendimento")prg++;
+    else if(t.status==="finalizado")don++;
+  });
+  document.getElementById("st-tot").textContent=tot;
+  document.getElementById("st-opn").textContent=opn;
+  document.getElementById("st-prg").textContent=prg;
+  document.getElementById("st-don").textContent=don;
+
+  var inc=allT.filter(function(t){return t.type==="incident"&&t.status!=="finalizado";});
+  var b=document.getElementById("dinc");b.innerHTML="";
+  if(!inc.length){
+    b.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">Nenhum incidente ativo 🎉</td></tr>';
+    return;
+  }
+  inc.forEach(function(t){
+    b.innerHTML+='<tr>'
+      +'<td class="tid">'+t.id+'</td>'
+      +'<td>'+t.equip+'</td>'
+      +'<td>'+t.requester+'</td>'
+      +'<td style="font-family:monospace;font-size:11px">'+t.createdAt+'</td>'
+      +'<td style="min-width:150px">'+slaH(t)+'</td>'
+      +'<td>'+sbadge(t.status)+'</td>'
+      +'<td><button class="btn ghost sm" onclick="openModal(\''+t.id+'\')">Atender</button></td>'
+      +'</tr>';
+  });
+}
+
+/* ── TECH TABLE ── */
+function renderTech(){
+  var srch=(g("srch")||"").toLowerCase(),ftp=g("ftp")||"";
+  var list=allT.filter(function(t){
+    return(sfilt==="todos"||t.status===sfilt)
+      &&(!ftp||t.type===ftp)
+      &&(!srch||t.id.toLowerCase().includes(srch)
+              ||t.equip.toLowerCase().includes(srch)
+              ||(t.requester||"").toLowerCase().includes(srch));
+  });
+  var b=document.getElementById("ttbl");b.innerHTML="";
+  if(!list.length){
+    b.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px">Nenhum chamado encontrado.</td></tr>';
+    return;
+  }
+  list.forEach(function(t){
+    b.innerHTML+='<tr>'
+      +'<td class="tid">'+t.id+'</td>'
+      +'<td>'+t.equip+'</td>'
+      +'<td>'+tbadge(t.type)+'</td>'
+      +'<td>'+t.requester+'</td>'
+      +'<td style="font-family:monospace;font-size:11px">'+t.createdAt+'</td>'
+      +'<td style="min-width:140px">'+slaH(t)+'</td>'
+      +'<td>'+sbadge(t.status)+'</td>'
+      +'<td><button class="btn ghost sm" onclick="openModal(\''+t.id+'\')">Ver / Atender</button></td>'
+      +'</tr>';
+  });
+}
+
+/* ── MODAL ── */
+function openModal(id){
+  api("/tickets/"+id).then(function(t){
+    if(!t||!t.id){toast("Chamado não encontrado.","err");return;}
+    editId=id;
+    document.getElementById("mtit").textContent="Chamado "+t.id+" — "+t.equip+(t.model?" "+t.model:"");
+    document.getElementById("msla").innerHTML=t.status==="finalizado"?'<span class="badge b-don">Finalizado</span>':slaH(t);
+
+    document.getElementById("mbody").innerHTML=
+      '<div class="dgrid">'
+      +'<div class="df"><div class="dl">Equipamento</div><div class="dv">'+t.equip+'</div></div>'
+      +'<div class="df"><div class="dl">Modelo</div><div class="dv">'+(t.model||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">Tipo</div><div>'+tbadge(t.type)+'</div></div>'
+      +'<div class="df"><div class="dl">Fabricante</div><div class="dv">'+(t.maker||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">N° Série</div><div class="dv">'+(t.serial||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">Etiqueta</div><div class="dv">'+(t.patrimony||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">Cliente / Solicitante</div><div class="dv">'+t.requester+'</div></div>'
+      +'<div class="df"><div class="dl">Telefone</div><div class="dv">'+(t.phone||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">Abertura</div><div class="dv" style="font-size:11px">'+t.createdAt+'</div></div>'
+      +'<div class="df" style="grid-column:1/-1"><div class="dl">Endereço</div><div class="dv">'
+        +(t.address||"—")+' — '+(t.city||"")+(t.state?" / "+t.state:"")
+        +(t.cep?" — CEP "+t.cep:"")+'</div></div>'
+      +'<div class="df"><div class="dl">Usuário local</div><div class="dv">'+(t.localUser||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">Acesso Remoto</div><div class="dv">'+(t.acessoRemoto||"—")+'</div></div>'
+      +'<div class="df"><div class="dl">1ª Peça Solicitada</div><div class="dv">'+(t.pecaOp1||"—")+'</div></div>'
+      +'</div>'
+      +'<div class="card" style="margin:0"><div class="ct">📝 Defeito / O que está ocorrendo</div>'
+      +'<p style="font-size:13px;line-height:1.7;white-space:pre-line">'+t.desc+'</p>'
+      +(t.pecaOp2?'<p style="font-size:13px;margin-top:6px"><b>2ª Peça:</b> '+t.pecaOp2+'</p>':'')
+      +(t.fileName?'<div style="margin-top:8px;color:var(--acc);font-size:12px">📎 '+t.fileName+'</div>':'')
+      +'</div>';
+
+    var isTech=me&&(me.role==="tech"||me.role==="admin");
+    document.getElementById("ms-tech").style.display=isTech?"block":"none";
+    document.getElementById("ms-pdf").style.display=(isTech&&t.status==="finalizado")?"block":"none";
+
+    if(isTech){
+      sv("ee",t.equip);sv("emd",t.model);sv("emk",t.maker);sv("eser",t.serial);sv("epat",t.patrimony);
+      sv("etp",t.type);sv("edc",t.desc);sv("eadr",t.address);sv("ecit",t.city);sv("ecep",t.cep);
+      sv("elou",t.localUser);sv("ear",t.acessoRemoto);sv("ep1",t.pecaOp1);sv("ep2",t.pecaOp2);
+      sv("eav",t.avarias);sv("epc",t.pecas);sv("eeu",t.equipsUtil);sv("eob",t.obs);
+      sv("efn",t.fn);sv("eft",t.ft);sv("ent",t.nt);sv("npar","");
+      renderPareceres(t.pareceres||[]);
+    }
+    document.getElementById("mover").classList.add("on");
+  });
+}
+function closeModal(){document.getElementById("mover").classList.remove("on");editId=null;}
+
+function renderPareceres(pp){
+  var pl=document.getElementById("plist");
+  if(!pp||!pp.length){
+    pl.innerHTML='<div style="color:var(--muted);font-size:13px">Nenhum parecer registrado ainda.</div>';
+    return;
+  }
+  pl.innerHTML=pp.map(function(p){
+    return'<div class="pitem">'
+      +'<div class="pmeta">🔧 '+p.tech+' — '+p.at+'</div>'
+      +'<div class="ptxt">'+p.text+'</div>'
+      +'</div>';
+  }).join("");
+}
+
+function saveEdits(){
+  var btn=document.getElementById("btnSave");
+  btn.disabled=true;btn.textContent="Salvando...";
+  api("/tickets/"+editId,"PUT",{
+    equip:g("ee"),model:g("emd"),maker:g("emk"),serial:g("eser"),patrimony:g("epat"),
+    type:g("etp"),desc:g("edc"),address:g("eadr"),city:g("ecit"),cep:g("ecep"),
+    localUser:g("elou"),acessoRemoto:g("ear"),pecaOp1:g("ep1"),pecaOp2:g("ep2"),
+    avarias:g("eav"),pecas:g("epc"),equipsUtil:g("eeu"),obs:g("eob"),
+    fn:g("efn"),ft:g("eft"),nt:g("ent"),
+  }).then(function(r){
+    btn.disabled=false;btn.textContent="💾 Salvar Edições";
+    if(r.ok){
+      toast("Edições salvas.");
+      allT=allT.map(function(t){return t.id===editId?r.ticket:t;});
+      renderDash();renderTech();
+    }else toast("Erro ao salvar.","err");
+  });
+}
+
+function addParecer(){
+  var txt=g("npar").trim();
+  if(!txt){toast("Digite o parecer antes de registrar.","err");return;}
+  var btn=document.getElementById("btnPar");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Registrando...';
+  api("/tickets/"+editId,"PUT",{novoParecer:txt,techName:me.name})
+    .then(function(r){
+      btn.disabled=false;btn.innerHTML="📝 Registrar Parecer";
+      if(!r.ok){toast("Erro ao registrar parecer.","err");return;}
+      sv("npar","");
+      renderPareceres(r.ticket.pareceres||[]);
+      allT=allT.map(function(t){return t.id===editId?r.ticket:t;});
+      document.getElementById("msla").innerHTML=slaH(r.ticket);
+      toast("Parecer registrado! E-mail de notificação enviado ao TI.");
+      renderDash();renderTech();
+    });
+}
+
+function setStatus(s){
+  api("/tickets/"+editId,"PUT",{action:"status",newStatus:s}).then(function(r){
+    if(!r.ok)return;
+    allT=allT.map(function(t){return t.id===editId?r.ticket:t;});
+    toast("Status → "+s);renderDash();renderTech();
+  });
+}
+
+function concludeTicket(){
+  var btn=document.getElementById("btnCon");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Concluindo...';
+  api("/tickets/"+editId,"PUT",{
+    equip:g("ee"),model:g("emd"),maker:g("emk"),serial:g("eser"),patrimony:g("epat"),
+    type:g("etp"),desc:g("edc"),address:g("eadr"),city:g("ecit"),cep:g("ecep"),
+    localUser:g("elou"),pecaOp1:g("ep1"),pecaOp2:g("ep2"),
+    avarias:g("eav"),pecas:g("epc"),equipsUtil:g("eeu"),obs:g("eob"),
+    fn:g("efn"),ft:g("eft"),nt:g("ent"),action:"conclude",
+  }).then(function(r){
+    btn.disabled=false;btn.innerHTML="✔ Concluir Chamado";
+    if(!r.ok){toast("Erro ao concluir.","err");return;}
+    allT=allT.map(function(t){return t.id===editId?r.ticket:t;});
+    document.getElementById("ms-pdf").style.display="block";
+    document.getElementById("msla").innerHTML='<span class="badge b-don">Finalizado</span>';
+    toast("Chamado "+editId+" concluído! E-mail enviado. Gere o PDF RAT.");
+    renderDash();renderTech();
+  });
+}
+
+/* ── PDF RAT ── */
+function generatePDF(){
+  api("/tickets/"+editId).then(function(t){
+    function doGen(){
+      var jsPDF=window.jspdf.jsPDF;
+      var doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+      var PW=210,ML=10,CW=190,y=10;
+      var bl=function(s){doc.setFont("helvetica","bold");doc.setFontSize(s);};
+      var nm=function(s){doc.setFont("helvetica","normal");doc.setFontSize(s);};
+
+      // CABEÇALHO
+      doc.setDrawColor(0);doc.setLineWidth(0.5);doc.rect(ML,y,CW,22);
+      bl(13);doc.setTextColor(0);
+      doc.text("RAT - RELATORIO DE ATENDIMENTO TECNICO",PW/2,y+7,{align:"center"});
+      bl(10);doc.text("TF TECH LTDA",PW/2,y+13,{align:"center"});
+      nm(8);doc.setTextColor(80,80,80);
+      doc.text("Rua Guilhermino Resende, 321 – Aracaju/SE  |  Tel.: 79 9992-88918",PW/2,y+17,{align:"center"});
+      doc.text("E-mail: teste@teste.com.br",PW/2,y+21,{align:"center"});
+      y+=24;doc.setLineWidth(0.3);
+
+      function row(ff,h){
+        h=h||10;var x=ML;
+        ff.forEach(function(f){
+          doc.setDrawColor(0);doc.rect(x,y,f.w,h);
+          bl(7);doc.setTextColor(80,80,80);doc.text(f.l,x+2,y+4);
+          nm(9);doc.setTextColor(0);
+          var ln=doc.splitTextToSize(String(f.v||""),f.w-4);
+          doc.text(ln[0]||"",x+2,y+8);
+          x+=f.w;
+        });y+=h;
+      }
+      function sec(s){
+        doc.setFillColor(26,26,26);doc.setDrawColor(0);
+        doc.rect(ML,y,CW,7,"FD");
+        bl(8);doc.setTextColor(255,255,255);
+        doc.text(s,PW/2,y+5,{align:"center"});y+=7;
+      }
+      function big(l,v,h){
+        h=h||22;if(y+h>282){doc.addPage();y=10;}
+        doc.setDrawColor(0);doc.rect(ML,y,CW,h);
+        bl(7);doc.setTextColor(80,80,80);if(l)doc.text(l,ML+2,y+4);
+        nm(8.5);doc.setTextColor(0);
+        var ln=doc.splitTextToSize(String(v||""),CW-4);
+        ln.slice(0,Math.floor((h-6)/4)).forEach(function(ll,i){doc.text(ll,ML+2,y+(l?9:5)+(i*4));});
+        y+=h;
+      }
+
+      row([{l:"Numero do Incidente:",v:t.id,w:65},{l:"O.S. Externa:",v:"",w:60},{l:"Empresa:",v:"TF TECH LTDA",w:65}]);
+      row([{l:"Tecnico:",v:me.name.toUpperCase(),w:125},{l:"Tipo:",v:t.type==="incident"?"Incidente":"Solicitacao",w:65}]);
+      sec("CLIENTE");
+      row([{l:"Cliente:",v:t.requester,w:125},{l:"Fone:",v:t.phone||"",w:65}]);
+      row([{l:"Endereco:",v:t.address||"",w:65},{l:"Cidade/Estado:",v:(t.city||"")+" / "+(t.state||""),w:60},{l:"CEP:",v:t.cep||"",w:65}]);
+      row([{l:"Usuario Local:",v:t.localUser||"",w:125},{l:"Acesso Remoto:",v:t.acessoRemoto||"",w:65}]);
+      sec("PRODUTO");
+      row([{l:"Fabricante:",v:t.maker||"",w:65},{l:"Modelo:",v:(t.equip||"")+" "+(t.model||""),w:60},{l:"No Serie:",v:t.serial,w:65}]);
+      row([{l:"Etiqueta/Patrimonio:",v:t.patrimony||"",w:65},{l:"1a Peca Solicitada:",v:t.pecaOp1||"",w:125}]);
+
+      if(y>250){doc.addPage();y=10;}
+      sec("ATENDIMENTO");
+      row([{l:"Concluido?",v:t.status==="finalizado"?"Sim":"Em andamento",w:65},{l:"",v:"",w:125}]);
+      big("Defeito / O que esta ocorrendo:",t.desc,26);
+
+      var pt=(t.pareceres&&t.pareceres.length)
+        ?t.pareceres.map(function(p){return p.tech+" ("+p.at+"):\n"+p.text;}).join("\n\n"):"—";
+      var pl=doc.splitTextToSize(pt,CW-4);
+      var ph=Math.max(22,pl.length*4+12);
+      if(y+ph>282){doc.addPage();y=10;}
+      doc.rect(ML,y,CW,ph);
+      bl(7);doc.setTextColor(80,80,80);doc.text("Servicos / Parecer Tecnico:",ML+2,y+4);
+      nm(8.5);doc.setTextColor(0);
+      pl.slice(0,Math.floor((ph-6)/4)).forEach(function(l,i){doc.text(l,ML+2,y+9+(i*4));});
+      y+=ph;
+
+      if(y>260){doc.addPage();y=10;}
+      sec("PECAS SOLICITADAS / UTILIZADAS");
+      row([{l:"1a Peca:",v:t.pecaOp1||t.pecas||"",w:95},{l:"2a Peca:",v:t.pecaOp2||"",w:95}]);
+      sec("EQUIPAMENTOS / FERRAMENTAS UTILIZADOS");big("",t.equipsUtil||"",14);
+      sec("AVARIAS");big("",t.avarias||"",14);
+      sec("OBSERVACOES");big("",t.obs||"",14);
+      sec("REDE ELETRICA");
+      row([{l:"F-N =",v:(t.fn||"")+(t.fn?" V":""),w:65},{l:"F-T =",v:(t.ft||"")+(t.ft?" V":""),w:60},{l:"N-T =",v:(t.nt||"")+(t.nt?" V":""),w:65}]);
+
+      if(y>245){doc.addPage();y=10;}
+      var sh=44,hw=CW/2;
+      doc.rect(ML,y,hw,sh);doc.rect(ML+hw,y,hw,sh);
+      bl(7);doc.setTextColor(80,80,80);doc.text("Preenchimento do Tecnico",ML+2,y+5);
+      nm(8);doc.setTextColor(0);
+      doc.text("Data:    "+t.createdAt,ML+2,y+11);
+      doc.text("Inicio:  "+(t.startAt||"—"),ML+2,y+16);
+      doc.text("Termino: "+(t.endAt||"—"),ML+2,y+21);
+      doc.line(ML+2,y+38,ML+hw-2,y+38);
+      bl(7);doc.setTextColor(80,80,80);
+      doc.text(me.name.toUpperCase(),ML+hw/2,y+42,{align:"center"});
+      doc.text("Assinatura do Cliente",ML+hw+2,y+5);
+      doc.line(ML+hw+2,y+38,ML+CW-2,y+38);
+      doc.text(t.requester,ML+hw+hw/2,y+42,{align:"center"});
+
+      doc.save("RAT_"+t.id+"_TF_TECH.pdf");
+      toast("PDF RAT gerado e baixado com sucesso!");
+    }
+
+    if(window.jspdf){doGen();return;}
+    var sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    sc.onload=doGen;
+    sc.onerror=function(){toast("Erro ao carregar jsPDF. Verifique a conexão.","err");};
+    document.head.appendChild(sc);
+  });
+}
+
+/* ── auto-refresh a cada 2 min quando técnico está logado ── */
+setInterval(function(){if(me&&me.role!=="client")loadAll();},120000);
+</script>
+</body>
+</html>
